@@ -385,3 +385,103 @@ ALTER TABLE movimiento_historico
     ADD CONSTRAINT fk_movimiento_historico_saldo_lote_ubicacion
     FOREIGN KEY (id_lote, id_ubicacion) REFERENCES saldo_lote_ubicacion (id_lote, id_ubicacion)
     ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- SUBCONSULTA 1 (en WHERE): Lotes con costo unitario superior al promedio general.
+-- Calcula el promedio de costo_unitario_sin_iva en lote y devuelve solo los lotes que lo superan.
+-- Endpoint sugerido: GET /reportes/lotes-costo-superior-promedio
+SELECT
+    l.id_lote,
+    l.id_repuesto,
+    r.nombre AS nombre_repuesto,
+    l.id_compra,
+    l.cantidad_recibida,
+    l.costo_unitario_sin_iva,
+    l.costo_unitario_factura
+FROM lote l
+JOIN repuesto r ON l.id_repuesto = r.id_repuesto
+WHERE l.costo_unitario_sin_iva > (
+    SELECT AVG(costo_unitario_sin_iva)
+    FROM lote
+)
+ORDER BY l.costo_unitario_sin_iva DESC;
+
+-- SUBCONSULTA 2 (en WHERE correlacionada): Repuestos con stock actual inferior al stock_minimo.
+-- Por cada repuesto, suma cantidad_actual en saldo_lote_ubicacion (0 si no tiene saldo) y compara con r.stock_minimo.
+-- Endpoint sugerido: GET /reportes/repuestos-bajo-stock
+SELECT
+    r.id_repuesto,
+    r.nombre AS nombre_repuesto,
+    r.stock_minimo,
+    r.stock_maximo,
+    COALESCE((
+        SELECT SUM(slu.cantidad_actual)
+        FROM saldo_lote_ubicacion slu
+        JOIN lote l ON slu.id_lote = l.id_lote
+        WHERE l.id_repuesto = r.id_repuesto
+    ), 0) AS stock_total_actual
+FROM repuesto r
+WHERE COALESCE((
+    SELECT SUM(slu.cantidad_actual)
+    FROM saldo_lote_ubicacion slu
+    JOIN lote l ON slu.id_lote = l.id_lote
+    WHERE l.id_repuesto = r.id_repuesto
+), 0) < r.stock_minimo
+ORDER BY r.id_repuesto;
+
+-- SUBCONSULTA 3 (en WHERE con IN): Proveedores que ya tienen compras registradas.
+-- Obtiene los id_proveedor presentes en compra y filtra la tabla proveedor.
+-- Endpoint sugerido: GET /reportes/proveedores-con-compras
+SELECT
+    p.id_proveedor,
+    p.razon_social,
+    p.nit,
+    p.ciudad,
+    p.telefono
+FROM proveedor p
+WHERE p.id_proveedor IN (
+    SELECT DISTINCT id_proveedor
+    FROM compra
+)
+ORDER BY p.razon_social;
+
+-- SUBCONSULTA 4 (en FROM): Total de unidades movidas en movimiento_dia por lote y repuesto.
+-- Agrupa movimiento_dia por id_lote en una subconsulta derivada y la une con lote y repuesto.
+-- Endpoint sugerido: GET /reportes/movimientos-por-lote
+SELECT
+    r.id_repuesto,
+    r.nombre AS nombre_repuesto,
+    m_lote.id_lote,
+    m_lote.total_movimientos,
+    m_lote.total_unidades
+FROM (
+    SELECT
+        id_lote,
+        COUNT(*) AS total_movimientos,
+        SUM(cantidad) AS total_unidades
+    FROM movimiento_dia
+    GROUP BY id_lote
+) m_lote
+JOIN lote l ON m_lote.id_lote = l.id_lote
+JOIN repuesto r ON l.id_repuesto = r.id_repuesto
+ORDER BY m_lote.total_unidades DESC;
+
+-- SUBCONSULTA 5 (en SELECT): Compara cada precio_publicado_manual contra el promedio general.
+-- Calcula el promedio de precio_publicado_manual dentro de la lista de selección para cada fila.
+-- Endpoint sugerido: GET /reportes/comparativa-precios-promedio
+SELECT
+    pm.id_precio,
+    pm.id_lote,
+    r.nombre AS nombre_repuesto,
+    pm.precio_publicado_manual,
+    (
+        SELECT ROUND(AVG(precio_publicado_manual), 2)
+        FROM precio_manual
+    ) AS promedio_precio_publicado,
+    pm.precio_publicado_manual - (
+        SELECT AVG(precio_publicado_manual)
+        FROM precio_manual
+    ) AS diferencia_vs_promedio
+FROM precio_manual pm
+JOIN lote l ON pm.id_lote = l.id_lote
+JOIN repuesto r ON l.id_repuesto = r.id_repuesto
+ORDER BY pm.id_precio;
