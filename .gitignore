@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Archivos compilados y credenciales ###
+*.class
+.env
+src/main/resources/application-local.properties
