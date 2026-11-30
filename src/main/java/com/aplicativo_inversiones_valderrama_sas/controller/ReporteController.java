@@ -40,4 +40,19 @@ public class ReporteController {
     public List<PrecioLoteRepuestoDTO> preciosLotes() {
         return reporteRepository.obtenerPreciosLotes();
     }
+
+    @GetMapping("/proveedores-con-compras")
+    public List<java.util.Map<String, Object>> proveedoresConCompras() {
+        return reporteRepository.obtenerProveedoresConCompras();
+    }
+
+    @GetMapping("/movimientos-por-lote")
+    public List<java.util.Map<String, Object>> movimientosPorLote() {
+        return reporteRepository.obtenerMovimientosPorLote();
+    }
+
+    @GetMapping("/comparativa-precios-promedio")
+    public List<java.util.Map<String, Object>> comparativaPreciosPromedio() {
+        return reporteRepository.obtenerComparativaPreciosPromedio();
+    }
 }

@@ -125,5 +125,72 @@ public class ReporteRepository {
         String sql = "SELECT * FROM vista_precios_lotes_repuesto ORDER BY id_precio";
         return jdbcTemplate.query(sql, precioLoteMapper);
     }
+
+    public List<java.util.Map<String, Object>> obtenerProveedoresConCompras() {
+        String sql = """
+            -- SUBCONSULTA 3 (en WHERE con IN): Proveedores con compras registradas.
+            SELECT
+                p.id_proveedor,
+                p.razon_social,
+                p.nit,
+                p.ciudad,
+                p.telefono
+            FROM proveedor p
+            WHERE p.id_proveedor IN (
+                SELECT DISTINCT id_proveedor
+                FROM compra
+            )
+            ORDER BY p.razon_social
+            """;
+        return jdbcTemplate.queryForList(sql);
+    }
+
+    public List<java.util.Map<String, Object>> obtenerMovimientosPorLote() {
+        String sql = """
+            -- SUBCONSULTA 4 (en FROM): Total de movimientos y unidades por lote en movimiento_dia.
+            SELECT
+                r.id_repuesto,
+                r.nombre AS nombre_repuesto,
+                m_lote.id_lote,
+                m_lote.total_movimientos,
+                m_lote.total_unidades
+            FROM (
+                SELECT
+                    id_lote,
+                    COUNT(*) AS total_movimientos,
+                    SUM(cantidad) AS total_unidades
+                FROM movimiento_dia
+                GROUP BY id_lote
+            ) m_lote
+            JOIN lote l ON m_lote.id_lote = l.id_lote
+            JOIN repuesto r ON l.id_repuesto = r.id_repuesto
+            ORDER BY m_lote.total_unidades DESC
+            """;
+        return jdbcTemplate.queryForList(sql);
+    }
+
+    public List<java.util.Map<String, Object>> obtenerComparativaPreciosPromedio() {
+        String sql = """
+            -- SUBCONSULTA 5 (en SELECT): Precio publicado vs promedio general de precio_manual.
+            SELECT
+                pm.id_precio,
+                pm.id_lote,
+                r.nombre AS nombre_repuesto,
+                pm.precio_publicado_manual,
+                (
+                    SELECT ROUND(AVG(precio_publicado_manual), 2)
+                    FROM precio_manual
+                ) AS promedio_precio_publicado,
+                pm.precio_publicado_manual - (
+                    SELECT AVG(precio_publicado_manual)
+                    FROM precio_manual
+                ) AS diferencia_vs_promedio
+            FROM precio_manual pm
+            JOIN lote l ON pm.id_lote = l.id_lote
+            JOIN repuesto r ON l.id_repuesto = r.id_repuesto
+            ORDER BY pm.id_precio
+            """;
+        return jdbcTemplate.queryForList(sql);
+    }
     
 }
