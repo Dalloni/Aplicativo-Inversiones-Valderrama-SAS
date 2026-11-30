@@ -4,9 +4,9 @@ Aplicación para administrar repuestos, compras, existencias, precios y movimien
 
 ## Integrantes
 
-- Santiago — interfaz web y documentación.
-- Stefy.
-- Dalloni.
+- Rene Santiago Rodríguez - 20232020223
+- Stefany Daniela Morales Márquez - 20242020238
+- David Alejandro Lozano Nieto - 20241020032
 
 ## Requisitos previos
 
