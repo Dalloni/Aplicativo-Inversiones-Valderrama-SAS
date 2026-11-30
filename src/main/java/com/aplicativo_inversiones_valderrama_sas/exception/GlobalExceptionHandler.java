@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** Traduce las excepciones de los servicios transaccionales a respuestas HTTP claras. */
 @RestControllerAdvice
@@ -20,6 +21,18 @@ public class GlobalExceptionHandler {
                 .map(e -> e.getField() + ": " + e.getDefaultMessage())
                 .toList();
         return construir(HttpStatus.BAD_REQUEST, "Los datos enviados no son válidos.", detalles);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorRespuesta> argumentoInvalido(IllegalArgumentException ex) {
+        return construir(HttpStatus.BAD_REQUEST,
+                ex.getMessage() != null ? ex.getMessage() : "Parámetros o datos no válidos.", List.of());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorRespuesta> tipoInvalido(MethodArgumentTypeMismatchException ex) {
+        return construir(HttpStatus.BAD_REQUEST,
+                "El parámetro '" + ex.getName() + "' debe tener un formato válido.", List.of());
     }
 
     @ExceptionHandler(SolicitudInvalidaException.class)
