@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inversiones Valderrama Narváez SAS - Panel de Pruebas y Demo</title>
+    <style>
+        :root {
+            --azul: #1e3a8a;
+            --azul-claro: #1d4ed8;
+            --fondo: #f4f6f9;
+            --borde: #e5e7eb;
+            --texto: #1f2937;
+            --muted: #4b5563;
+        }
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: var(--fondo); color: var(--texto); }
+        .container { max-width: 1140px; margin: 0 auto; }
+        header { background: var(--azul); color: white; padding: 20px 24px; border-radius: 10px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        header h1 { margin: 0 0 4px 0; font-size: 1.45rem; }
+        header p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+        .btn-home { background: rgba(255,255,255,0.16); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-home:hover { background: rgba(255,255,255,0.26); }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+        .menu-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border-top: 4px solid var(--azul-claro); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+        .menu-card h3 { margin: 0 0 6px 0; color: var(--azul); font-size: 1.1rem; }
+        .menu-card p { margin: 0; font-size: 0.88rem; color: var(--muted); line-height: 1.4; }
+        .badge { display: inline-block; font-size: 0.75rem; font-weight: 700; background: #dbeafe; color: var(--azul); padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+
+        .view { display: none; }
+        .view.active { display: block; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card h2 { margin-top: 0; font-size: 1.15rem; color: var(--azul); border-bottom: 1px solid var(--borde); padding-bottom: 10px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
+        input, select { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 0.9rem; }
+        small { color: var(--muted); display: block; margin-top: 4px; line-height: 1.35; }
+        small code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-weight: 600; color: var(--texto); }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+        button { background: var(--azul-claro); color: white; border: none; padding: 9px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+        button:hover { background: var(--azul); }
+        button.secondary { background: #4b5563; }
+        button.secondary:hover { background: #374151; }
+        button.danger { background: #b91c1c; padding: 6px 10px; font-size: 0.8rem; }
+        button.danger:hover { background: #991b1b; }
+        button.warn { background: #b45309; padding: 6px 10px; font-size: 0.8rem; }
+        button.warn:hover { background: #92400e; }
+
+        .alert { padding: 12px 14px; border-radius: 6px; margin-top: 14px; font-size: 0.88rem; display: none; white-space: pre-wrap; }
+        .alert.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; display: block; }
+        .alert.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; display: block; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+        th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--borde); }
+        th { background: #f8fafc; font-weight: 600; }
+        .actions-cell { display: flex; gap: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Inversiones Valderrama Narváez SAS</h1>
+            <p>API REST + PostgreSQL • Panel de Pruebas y Sustentación</p>
+        </div>
+        <button type="button" class="btn-home" onclick="irPantalla('inicio')">← Inicio (Tarjetas)</button>
+    </header>
+
+    <!-- PANTALLA 1: INICIO CON TARJETAS -->
+    <section id="vista-inicio" class="view active">
+        <div class="cards-grid">
+            <div class="menu-card">
+                <div>
+                    <span class="badge">CASO PRINCIPAL R5</span>
+                    <h3>1. Movimientos y Rollback</h3>
+                    <p>Registra ENTRADA o SALIDA (<code>POST /movimientos</code>) y prueba un fallo por falta de stock verificando el error de la API y el rollback.</p>
+                </div>
+                <button type="button" onclick="irPantalla('movimientos')">Abrir prueba</button>
+            </div>
+
+            <div class="menu-card">
+                <div>
+                    <span class="badge">CRUD R2</span>
+                    <h3>2. Catálogo y Stock de Repuestos</h3>
+                    <p>Consulta cuánto hay de cada repuesto, crea, edita y elimina registros (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE /repuestos</code>).</p>
+                </div>
+                <button type="button" onclick="irPantalla('repuestos')">Abrir CRUD</button>
+            </div>
+
+            <div class="menu-card">
+                <div>
+                    <span class="badge">TRANSACCIONES R5</span>
+                    <h3>3. Compras, Traslados, Precios y Cierre</h3>
+                    <p>Ejecuta ingreso de compra+lote, traslado entre ubicaciones, cambio de precio con historial y cierre diario.</p>
+                </div>
+                <button type="button" onclick="irPantalla('operaciones')">Abrir transacciones</button>
+            </div>
+
+            <div class="menu-card">
+                <div>
+                    <span class="badge">VISTAS R4 &amp; SUBCONSULTAS R3</span>
+                    <h3>4. Reportes y Consultas SQL</h3>
+                    <p>Consulta las vistas con JOIN y las subconsultas expuestas en <code>/reportes/...</code>.</p>
+                </div>
+                <button type="button" onclick="irPantalla('reportes')">Abrir reportes</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANTALLA 2: MOVIMIENTOS Y PRUEBA DE ROLLBACK -->
+    <section id="vista-movimientos" class="view">
+        <div class="card">
+            <h2>1. Registrar Movimiento Diario (<code>POST /movimientos</code>)</h2>
+            <p style="font-size:0.86rem; color:var(--muted);">
+                Tip para la demo: prueba una <b>SALIDA</b> válida y luego intenta una <b>SALIDA</b> con cantidad <code>99999</code> para ver el error devuelto por la API y comprobar en pgAdmin que no quedó nada a medias.
+            </p>
+            <form id="formMovimiento">
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Tipo de Movimiento</label>
+                        <select id="tipoMovimiento" onchange="alternarContraparte()">
+                            <option value="SALIDA">SALIDA</option>
+                            <option value="ENTRADA">ENTRADA</option>
+                        </select>
+                        <small><code>SALIDA</code> requiere Cliente; <code>ENTRADA</code> requiere Proveedor</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad</label>
+                        <input type="number" id="cantidad" value="1" min="1" required>
+                        <small>Unidades del movimiento (&gt; <code>0</code>; usa ej. <code>99999</code> para forzar error de stock)</small>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>ID Lote</label>
+                        <input type="number" id="idLote" value="1" min="1" required>
+                        <small>Lotes en BD: <code>1</code> a <code>6</code> (o el ID creado en compras)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Ubicación</label>
+                        <input type="number" id="idUbicacion" value="1" min="1" required>
+                        <small>Ubicaciones en BD: <code>1</code>, <code>2</code>, <code>5</code>, etc.</small>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group" id="grupoCliente">
+                        <label>ID Cliente (SALIDA)</label>
+                        <input type="number" id="idCliente" value="1" min="1">
+                        <small>Clientes registrados en tabla <code>cliente</code> (ej.: <code>1</code>)</small>
+                    </div>
+                    <div class="form-group" id="grupoProveedor" style="display:none;">
+                        <label>ID Proveedor (ENTRADA)</label>
+                        <input type="number" id="idProveedor" value="1" min="1">
+                        <small>Proveedores registrados en tabla <code>proveedor</code> (ej.: <code>1</code>)</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Responsable</label>
+                        <input type="text" id="responsable" value="Operario Bodega" required>
+                        <small>Nombre de quien ejecuta el movimiento</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Observación</label>
+                    <input type="text" id="observacion" placeholder="Ej: Prueba salida o prueba rollback">
+                </div>
+                <button type="submit">Ejecutar Movimiento</button>
+            </form>
+            <div id="alertaMovimiento" class="alert"></div>
+        </div>
+    </section>
+
+    <!-- PANTALLA 3: CRUD COMPLETO DE REPUESTOS + STOCK ACTUAL + GUIA DE IDS EN CADA CAMPO -->
+    <section id="vista-repuestos" class="view">
+        <div class="card">
+            <h2>2. Crear Repuesto (<code>POST /repuestos</code>)</h2>
+            <div id="guiaCategoriasApi" style="margin-bottom:12px; font-size:0.84rem; color:var(--muted);"></div>
+
+            <form id="formRepuesto">
+                <div class="form-group">
+                    <label>Nombre del Repuesto</label>
+                    <input type="text" id="nombreRepuesto" placeholder="Ej: Bomba de agua motor diesel" required>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Stock Mínimo</label>
+                        <input type="number" id="stockMinimo" value="5" min="0" required>
+                        <small>Entero &ge; <code>0</code></small>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Máximo</label>
+                        <input type="number" id="stockMaximo" value="50" min="0" required>
+                        <small>Entero &ge; Stock Mínimo</small>
+                    </div>
+                </div>
+                <div class="row-3">
+                    <div class="form-group">
+                        <label>ID Condición</label>
+                        <input type="number" id="idCondicion" value="1" min="1" required>
+                        <small><code>1</code> Nuevo Original, <code>2</code> Nuevo Homologado, <code>3</code> Remanufacturado</small>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Subcategoría</label>
+                        <input type="number" id="idSubcategoria" value="1" min="1" required>
+                        <small><code>1</code> Cárteres/Ext., <code>2</code> Pastillas Freno, <code>3</code> Amortiguadores, <code>4</code> Filtros Aceite, <code>5</code> Alternadores/Arranques</small>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Marca</label>
+                        <input type="number" id="idMarca" value="1" min="1" required>
+                        <small><code>1</code> Bosch, <code>2</code> ACDelco, <code>3</code> Monroe, <code>4</code> Denso, <code>5</code> Valderrama OEM</small>
+                    </div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>ID Estado</label>
+                        <input type="number" id="idEstado" value="1" min="1" required>
+                        <small><code>1</code> Activo, <code>2</code> Bajo Stock / Inactivo</small>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Unidad</label>
+                        <input type="number" id="idUnidad" value="1" min="1" required>
+                        <small><code>1</code> Unidad, <code>2</code> Juego x 4, <code>3</code> Par</small>
+                    </div>
+                </div>
+                <button type="submit">Guardar Repuesto</button>
+            </form>
+            <div id="alertaRepuesto" class="alert"></div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h2 style="border:none; margin:0; padding:0;">Listado y Existencias de Repuestos (<code>GET /repuestos</code> + <code>/reportes/inventario-ubicaciones</code>)</h2>
+                <button type="button" class="secondary" onclick="cargarRepuestos()">Actualizar Lista</button>
+            </div>
+            <div id="alertaListaRepuestos" class="alert"></div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Subcat.</th>
+                            <th>Marca</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mín.</th>
+                            <th>Stock Máx.</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaRepuestos">
+                        <tr><td colspan="8">Cargando repuestos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANTALLA 4: DEMÁS TRANSACCIONES R5 -->
+    <section id="vista-operaciones" class="view">
+        <div class="grid-2">
+            <div class="card">
+                <h2>Compra + Lote + Saldo (<code>POST /compras/ingreso-lote</code>)</h2>
+                <form id="formCompra">
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label>ID Proveedor</label>
+                            <input type="number" id="c_idProveedor" value="1" required>
+                            <small>Proveedor en BD (ej.: <code>1</code>)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>ID Repuesto</label>
+                            <input type="number" id="c_idRepuesto" value="1" required>
+                            <small>Repuesto en BD (ej.: <code>1</code> a <code>5</code> o nuevo ID)</small>
+                        </div>
+                    </div>
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label>ID Ubicación</label>
+                            <input type="number" id="c_idUbicacion" value="1" required>
+                            <small>Ubicación destino (ej.: <code>1</code>, <code>2</code>, <code>5</code>)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad Recibida</label>
+                            <input type="number" id="c_cantidad" value="10" min="1" required>
+                            <small>Entero &gt; <code>0</code></small>
+                        </div>
+                    </div>
+                    <div class="row-2">
+                        <div class="form-group"><label>Costo Unit. Sin IVA</label><input type="number" step="0.01" id="c_costoSinIva" value="25000" required></div>
+                        <div class="form-group"><label>Costo Unit. Factura</label><input type="number" step="0.01" id="c_costoFactura" value="29750" required></div>
+                    </div>
+                    <div class="row-2">
+                        <div class="form-group"><label>N° Factura</label><input type="text" id="c_factura" value="FAC-9001"></div>
+                        <div class="form-group"><label>Fecha Compra</label><input type="date" id="c_fecha" required></div>
+                    </div>
+                    <div class="form-group">
+                        <label>IVA Incluido</label>
+                        <select id="c_iva"><option value="true">true</option><option value="false">false</option></select>
+                    </div>
+                    <button type="submit">Registrar Compra</button>
+                </form>
+                <div id="alertaCompra" class="alert"></div>
+            </div>
+
+            <div class="card">
+                <h2>Traslado entre Ubicaciones (<code>POST /traslados</code>)</h2>
+                <form id="formTraslado">
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label>ID Lote</label>
+                            <input type="number" id="t_idLote" value="1" required>
+                            <small>Lote existente en BD (ej.: <code>1</code>, <code>6</code>)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad</label>
+                            <input type="number" id="t_cantidad" value="2" min="1" required>
+                            <small>Unidades a trasladar (&gt; <code>0</code>)</small>
+                        </div>
+                    </div>
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label>ID Ubicación Origen</label>
+                            <input type="number" id="t_origen" value="1" required>
+                            <small>Ubicación con stock disponible (ej.: <code>1</code>)</small>
+                        </div>
+                        <div class="form-group">
+                            <label>ID Ubicación Destino</label>
+                            <input type="number" id="t_destino" value="2" required>
+                            <small>Ubicación distinta al origen (ej.: <code>2</code>)</small>
+                        </div>
+                    </div>
+                    <div class="row-2">
+                        <div class="form-group"><label>Responsable</label><input type="text" id="t_responsable" value="Bodeguero" required></div>
+                        <div class="form-group"><label>Observación</label><input type="text" id="t_obs" value="Reubicación estante"></div>
+                    </div>
+                    <button type="submit">Ejecutar Traslado</button>
+                </form>
+                <div id="alertaTraslado" class="alert"></div>
+            </div>
+
+            <div class="card">
+                <h2>Actualizar Precio de Lote (<code>PUT /precios/lotes/{idLote}</code>)</h2>
+                <form id="formPrecio">
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label>ID Lote</label>
+                            <input type="number" id="p_idLote" value="1" required>
+                            <small>Lote con registro en <code>precio_manual</code> (ej.: <code>1</code>)</small>
+                        </div>
+                        <div class="form-group"><label>Nuevo Precio Publicado</label><input type="number" step="0.01" id="p_precio" value="55000" required></div>
+                    </div>
+                    <div class="row-2">
+                        <div class="form-group"><label>Responsable</label><input type="text" id="p_responsable" value="Jefe Compras" required></div>
+                        <div class="form-group"><label>Observación</label><input type="text" id="p_obs" value="Ajuste comercial"></div>
+                    </div>
+                    <button type="submit">Actualizar Precio</button>
+                </form>
+                <div id="alertaPrecio" class="alert"></div>
+            </div>
+
+            <div class="card">
+                <h2>Cierre Diario (<code>POST /cierres-diarios</code>)</h2>
+                <form id="formCierre">
+                    <div class="form-group">
+                        <label>Responsable</label>
+                        <input type="text" id="cd_responsable" value="Supervisor" required>
+                        <small>Responsable del cierre de jornada</small>
+                    </div>
+                    <div class="form-group"><label>Observación</label><input type="text" id="cd_obs" value="Cierre de jornada"></div>
+                    <button type="submit">Ejecutar Cierre Diario</button>
+                </form>
+                <div id="alertaCierre" class="alert"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANTALLA 5: REPORTES (VISTAS R4 & SUBCONSULTAS R3) -->
+    <section id="vista-reportes" class="view">
+        <div class="card">
+            <h2>4. Vistas SQL (R4) y Subconsultas (R3)</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button type="button" onclick="consultarReporte('/reportes/catalogo-repuestos')">Vista: Catálogo</button>
+                <button type="button" onclick="consultarReporte('/reportes/inventario-ubicaciones')">Vista: Inventario Ubicaciones</button>
+                <button type="button" onclick="consultarReporte('/reportes/movimientos-dia')">Vista: Movimientos Día</button>
+                <button type="button" onclick="consultarReporte('/reportes/precios-lotes')">Vista: Precios Lotes</button>
+                <button type="button" class="secondary" onclick="consultarReporte('/reportes/proveedores-con-compras')">Subconsulta: Proveedores</button>
+                <button type="button" class="secondary" onclick="consultarReporte('/reportes/movimientos-por-lote')">Subconsulta: Mov. por Lote</button>
+                <button type="button" class="secondary" onclick="consultarReporte('/reportes/comparativa-precios-promedio')">Subconsulta: Precios vs Prom.</button>
+            </div>
+            <div id="alertaReporte" class="alert"></div>
+            <div class="table-wrap">
+                <table>
+                    <thead id="theadReporte"></thead>
+                    <tbody id="tbodyReporte"><tr><td>Selecciona un reporte arriba para consultar la API.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    document.getElementById('c_fecha').value = new Date().toISOString().split('T')[0];
+
+    function irPantalla(nombre) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const destino = document.getElementById('vista-' + nombre);
+        if (destino) destino.classList.add('active');
+        if (nombre === 'repuestos') {
+            cargarGuiaCategorias();
+            cargarRepuestos();
+        }
+    }
+
+    function alternarContraparte() {
+        const tipo = document.getElementById('tipoMovimiento').value;
+        document.getElementById('grupoCliente').style.display = tipo === 'SALIDA' ? 'block' : 'none';
+        document.getElementById('grupoProveedor').style.display = tipo === 'ENTRADA' ? 'block' : 'none';
+    }
+
+    function mostrarMensaje(id, esError, texto) {
+        const el = document.getElementById(id);
+        el.className = 'alert ' + (esError ? 'err' : 'ok');
+        el.textContent = texto;
+    }
+
+    async function extraerErrorApi(response) {
+        try {
+            const data = await response.json();
+            const detalles = Array.isArray(data.detalles) && data.detalles.length
+                ? '\nDetalles: ' + data.detalles.join(' | ')
+                : '';
+            return `HTTP ${response.status} (${data.error || 'Error'}): ${data.mensaje || data.detalle || JSON.stringify(data)}${detalles}`;
+        } catch {
+            return `HTTP ${response.status}: No se pudo leer el detalle del error.`;
+        }
+    }
+
+    // --- MOVIMIENTO (CASO PRINCIPAL R5) ---
+    document.getElementById('formMovimiento').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tipo = document.getElementById('tipoMovimiento').value;
+        const payload = {
+            tipoMovimiento: tipo,
+            idLote: Number(document.getElementById('idLote').value),
+            idUbicacion: Number(document.getElementById('idUbicacion').value),
+            cantidad: Number(document.getElementById('cantidad').value),
+            idCliente: tipo === 'SALIDA' ? Number(document.getElementById('idCliente').value) : null,
+            idProveedor: tipo === 'ENTRADA' ? Number(document.getElementById('idProveedor').value) : null,
+            responsable: document.getElementById('responsable').value,
+            observacion: document.getElementById('observacion').value
+        };
+
+        try {
+            const resp = await fetch('/movimientos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) {
+                mostrarMensaje('alertaMovimiento', true, await extraerErrorApi(resp));
+                return;
+            }
+            const res = await resp.json();
+            const nombreRep = res.nombreProductoSnapshot || res.nombreRepuesto || res.nombreProducto || 'N/A';
+            mostrarMensaje(
+                'alertaMovimiento',
+                false,
+                `Movimiento #${res.idMovimiento} (${res.tipoMovimiento}) registrado.\nRepuesto: ${nombreRep}\nSaldo anterior: ${res.saldoAnterior} -> Saldo actual: ${res.saldoActual}`
+            );
+        } catch (err) {
+            mostrarMensaje('alertaMovimiento', true, 'Error de red: ' + err.message);
+        }
+    });
+
+    // --- GUIA CATEGORIAS + CRUD REPUESTOS + STOCK ACTUAL ---
+    async function cargarGuiaCategorias() {
+        const el = document.getElementById('guiaCategoriasApi');
+        try {
+            const resp = await fetch('/categorias');
+            if (!resp.ok) return;
+            const cats = await resp.json();
+            if (Array.isArray(cats) && cats.length) {
+                el.innerHTML = '<b>Categorías registradas en BD:</b> ' + cats.map(c => `<code>${c.idCategoria}</code> ${c.nombre}`).join(' • ');
+            }
+        } catch {
+            // Si falla, no interrumpe la pantalla
+        }
+    }
+
+    async function obtenerMapaStockPorRepuesto() {
+        const mapa = new Map();
+        try {
+            const resp = await fetch('/reportes/inventario-ubicaciones');
+            if (!resp.ok) return mapa;
+            const filas = await resp.json();
+            if (!Array.isArray(filas)) return mapa;
+            for (const f of filas) {
+                const idRep = f.idRepuesto ?? f.id_repuesto;
+                const cant = Number(f.cantidadActual ?? f.cantidad_actual ?? f.cantidad ?? 0);
+                if (idRep !== undefined && idRep !== null) {
+                    mapa.set(Number(idRep), (mapa.get(Number(idRep)) || 0) + (Number.isNaN(cant) ? 0 : cant));
+                }
+            }
+        } catch {
+            // Si falla la vista, deja 0 sin bloquear el CRUD
+        }
+        return mapa;
+    }
+
+    async function cargarRepuestos() {
+        const tbody = document.getElementById('tablaRepuestos');
+        try {
+            const [resp, mapaStock] = await Promise.all([
+                fetch('/repuestos'),
+                obtenerMapaStockPorRepuesto()
+            ]);
+            if (!resp.ok) {
+                mostrarMensaje('alertaListaRepuestos', true, await extraerErrorApi(resp));
+                return;
+            }
+            const lista = await resp.json();
+            if (!lista.length) {
+                tbody.innerHTML = '<tr><td colspan="8">No hay repuestos registrados.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = lista.map(r => {
+                const stockActual = mapaStock.has(Number(r.idRepuesto)) ? mapaStock.get(Number(r.idRepuesto)) : 0;
+                return `
+                    <tr>
+                        <td>${r.idRepuesto}</td>
+                        <td>${r.nombre}</td>
+                        <td>${r.idSubcategoria}</td>
+                        <td>${r.idMarca}</td>
+                        <td><b>${stockActual}</b></td>
+                        <td>${r.stockMinimo}</td>
+                        <td>${r.stockMaximo}</td>
+                        <td class="actions-cell">
+                            <button type="button" class="warn" onclick='editarRepuesto(${JSON.stringify(r)})'>Editar</button>
+                            <button type="button" class="danger" onclick="eliminarRepuesto(${r.idRepuesto})">Eliminar</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        } catch (err) {
+            mostrarMensaje('alertaListaRepuestos', true, 'Error de red: ' + err.message);
+        }
+    }
+
+    document.getElementById('formRepuesto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            nombre: document.getElementById('nombreRepuesto').value,
+            stockMinimo: Number(document.getElementById('stockMinimo').value),
+            stockMaximo: Number(document.getElementById('stockMaximo').value),
+            idCondicion: Number(document.getElementById('idCondicion').value),
+            idSubcategoria: Number(document.getElementById('idSubcategoria').value),
+            idMarca: Number(document.getElementById('idMarca').value),
+            idEstado: Number(document.getElementById('idEstado').value),
+            idUnidad: Number(document.getElementById('idUnidad').value)
+        };
+        try {
+            const resp = await fetch('/repuestos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) {
+                mostrarMensaje('alertaRepuesto', true, await extraerErrorApi(resp));
+                return;
+            }
+            const creado = await resp.json();
+            mostrarMensaje('alertaRepuesto', false, `Repuesto "${creado.nombre}" creado con ID ${creado.idRepuesto}.`);
+            document.getElementById('formRepuesto').reset();
+            cargarRepuestos();
+        } catch (err) {
+            mostrarMensaje('alertaRepuesto', true, 'Error de red: ' + err.message);
+        }
+    });
+
+    async function editarRepuesto(r) {
+        const nuevoNombre = prompt('Nuevo nombre del repuesto:', r.nombre);
+        if (nuevoNombre === null) return;
+        const nuevoMin = prompt('Nuevo stock mínimo:', r.stockMinimo);
+        if (nuevoMin === null) return;
+        const nuevoMax = prompt('Nuevo stock máximo:', r.stockMaximo);
+        if (nuevoMax === null) return;
+
+        const payload = {
+            ...r,
+            nombre: nuevoNombre.trim() || r.nombre,
+            stockMinimo: Number(nuevoMin),
+            stockMaximo: Number(nuevoMax)
+        };
+        try {
+            const resp = await fetch(`/repuestos/${r.idRepuesto}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!resp.ok) {
+                mostrarMensaje('alertaListaRepuestos', true, await extraerErrorApi(resp));
+                return;
+            }
+            mostrarMensaje('alertaListaRepuestos', false, `Repuesto #${r.idRepuesto} actualizado.`);
+            cargarRepuestos();
+        } catch (err) {
+            mostrarMensaje('alertaListaRepuestos', true, 'Error de red: ' + err.message);
+        }
+    }
+
+    async function eliminarRepuesto(id) {
+        if (!confirm(`¿Eliminar el repuesto #${id}?`)) return;
+        try {
+            const resp = await fetch(`/repuestos/${id}`, { method: 'DELETE' });
+            if (!resp.ok) {
+                mostrarMensaje('alertaListaRepuestos', true, await extraerErrorApi(resp));
+                return;
+            }
+            mostrarMensaje('alertaListaRepuestos', false, `Repuesto #${id} eliminado.`);
+            cargarRepuestos();
+        } catch (err) {
+            mostrarMensaje('alertaListaRepuestos', true, 'Error de red: ' + err.message);
+        }
+    }
+
+    // --- OTRAS TRANSACCIONES R5 ---
+    document.getElementById('formCompra').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            idProveedor: Number(document.getElementById('c_idProveedor').value),
+            idRepuesto: Number(document.getElementById('c_idRepuesto').value),
+            idUbicacion: Number(document.getElementById('c_idUbicacion').value),
+            cantidadRecibida: Number(document.getElementById('c_cantidad').value),
+            costoUnitarioSinIva: Number(document.getElementById('c_costoSinIva').value),
+            costoUnitarioFactura: Number(document.getElementById('c_costoFactura').value),
+            numeroFactura: document.getElementById('c_factura').value,
+            fechaCompra: document.getElementById('c_fecha').value,
+            ivaIncluido: document.getElementById('c_iva').value === 'true'
+        };
+        const resp = await fetch('/compras/ingreso-lote', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        mostrarMensaje('alertaCompra', !resp.ok, resp.ok ? JSON.stringify(await resp.json(), null, 2) : await extraerErrorApi(resp));
+    });
+
+    document.getElementById('formTraslado').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            idLote: Number(document.getElementById('t_idLote').value),
+            idUbicacionOrigen: Number(document.getElementById('t_origen').value),
+            idUbicacionDestino: Number(document.getElementById('t_destino').value),
+            cantidad: Number(document.getElementById('t_cantidad').value),
+            responsable: document.getElementById('t_responsable').value,
+            observacion: document.getElementById('t_obs').value
+        };
+        const resp = await fetch('/traslados', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        mostrarMensaje('alertaTraslado', !resp.ok, resp.ok ? JSON.stringify(await resp.json(), null, 2) : await extraerErrorApi(resp));
+    });
+
+    document.getElementById('formPrecio').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idLote = Number(document.getElementById('p_idLote').value);
+        const payload = {
+            nuevoPrecioPublicado: Number(document.getElementById('p_precio').value),
+            responsable: document.getElementById('p_responsable').value,
+            observacion: document.getElementById('p_obs').value
+        };
+        const resp = await fetch(`/precios/lotes/${idLote}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        mostrarMensaje('alertaPrecio', !resp.ok, resp.ok ? JSON.stringify(await resp.json(), null, 2) : await extraerErrorApi(resp));
+    });
+
+    document.getElementById('formCierre').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            responsable: document.getElementById('cd_responsable').value,
+            observacion: document.getElementById('cd_obs').value
+        };
+        const resp = await fetch('/cierres-diarios', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        mostrarMensaje('alertaCierre', !resp.ok, resp.ok ? JSON.stringify(await resp.json(), null, 2) : await extraerErrorApi(resp));
+    });
+
+    // --- REPORTES (VISTAS & SUBCONSULTAS) ---
+    async function consultarReporte(url) {
+        const thead = document.getElementById('theadReporte');
+        const tbody = document.getElementById('tbodyReporte');
+        try {
+            const resp = await fetch(url);
+            if (!resp.ok) {
+                mostrarMensaje('alertaReporte', true, await extraerErrorApi(resp));
+                return;
+            }
+            const datos = await resp.json();
+            if (!Array.isArray(datos) || datos.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '<tr><td>Sin registros para mostrar.</td></tr>';
+                mostrarMensaje('alertaReporte', false, `Consulta ${url} ejecutada (0 filas).`);
+                return;
+            }
+            const cols = Object.keys(datos[0]);
+            thead.innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+            tbody.innerHTML = datos.map(row =>
+                '<tr>' + cols.map(c => `<td>${row[c] ?? ''}</td>`).join('') + '</tr>'
+            ).join('');
+            mostrarMensaje('alertaReporte', false, `Consulta ${url} (${datos.length} registros).`);
+        } catch (err) {
+            mostrarMensaje('alertaReporte', true, 'Error de red: ' + err.message);
+        }
+    }
+</script>
+</body>
+</html>
